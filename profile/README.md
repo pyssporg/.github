@@ -2,7 +2,7 @@
 
 Tooling for modeling and simulation using [SSP (System Structure and Parameterization)](https://ssp-standard.org), [FMI](https://fmi-standard.org), and [SysML v2](https://www.omg.org/spec/SysML/).
 
-Our libraries let you create, inspect, and edit simulation packages; simulate them across interchangeable engines and compare the results; bridge SysML v2 architectures to SSP/FMI artifacts; turn CSV signals into FMUs; wrap Model Exchange FMUs into Co-Simulation FMUs; put generated realtime FMUs on a versioned wire format and coordinate federations of independently launched simulation instances; and run verification-and-validation workflows over the whole chain. Most repos are MIT-licensed Python; several embed C/C++ runtimes or engines.
+Our libraries let you create, inspect, and edit simulation packages; simulate them across interchangeable engines and compare the results; bridge SysML v2 architectures to SSP/FMI artifacts; turn CSV signals into FMUs; wrap Model Exchange FMUs into Co-Simulation FMUs; own the predefined RPR protocol and build RPR communication FMUs on a versioned wire format; coordinate federations of independently launched simulation instances; and run verification-and-validation workflows over the whole chain. Most repos are MIT-licensed Python; several embed C/C++ runtimes or engines.
 
 ![Overview of the pyssporg ecosystem: tools, engines, and standards](assets/ecosystem_overview.png)
 
@@ -38,14 +38,14 @@ Our libraries let you create, inspect, and edit simulation packages; simulate th
 | Repository | Language | Maturity | Description |
 | --- | --- | --- | --- |
 | [pyfmi_interop](https://github.com/pyssporg/pyfmi_interop) | Python + C++ | alpha | Put a model interface on one versioned wire format — protobuf, `packed`, or `opaque` payloads with 56-byte framing — and generate a C++17 runtime packaged as an FMI 2.0 Co-Simulation FMU. |
-| [pyfmi_rpr](https://github.com/pyssporg/pyfmi_rpr) | Python | alpha | FMU-side adapter that projects `pyfmi_interop` signals onto the RPR-derived protobuf vocabulary, bridging generic wire to RPR over UDP. |
+| [pyfmi_rpr](https://github.com/pyssporg/pyfmi_rpr) | Python + C++ | alpha | Owns the predefined RPR protocol — the attribute contract, mapping docs, SysML port and Python helper surface — and builds the RPR communication FMU as a thin wrapper over `pyfmi_interop`, which emits the wire schema during the build. |
 
 ### System-of-systems
 
 | Repository | Language | Maturity | Description |
 | --- | --- | --- | --- |
-| [pysos_rpr](https://github.com/pyssporg/pysos_rpr) | Python | alpha | Shared RPR-derived protobuf vocabulary for the `pysos_*` family: entity identity, spatial state and dead reckoning, marking, force, and platform/aircraft class. |
-| [pysos_interop](https://github.com/pyssporg/pysos_interop) | Python | alpha | Neutral `EntityState` hub for system-of-systems simulation, with DIS (IEEE 1278.1) and RPR codecs, truth-stream recording, and measurement CSV export. |
+| [pysos_rpr](https://github.com/pyssporg/pysos_rpr) | Python | archived | Archived: RPR protocol assets moved to `pyfmi_rpr`. Kept as a submodule but no longer installed or tested. |
+| [pysos_interop](https://github.com/pyssporg/pysos_interop) | Python | alpha | Neutral `EntityState` hub for system-of-systems simulation, consuming the built RPR communication FMU interface over the wire (not the RPR package), with DIS (IEEE 1278.1) codecs, truth-stream recording, and measurement CSV export. |
 | [pysos_coordinate](https://github.com/pyssporg/pysos_coordinate) | Python | alpha | Set up and supervise a federation of independently launched simulation instances: owns process, ports, timing policy, and status, and knows nothing about SSP, FMI, DIS, or SysML. |
 | [pysos_sysml](https://github.com/pyssporg/pysos_sysml) | Python | alpha | Read a SysML v2 federation setup and lower it to the schema-1 execution manifest owned by `pysos_coordinate`. |
 
@@ -83,7 +83,7 @@ Our libraries let you create, inspect, and edit simulation packages; simulate th
 | --- | --- | --- | --- |
 | [pyssp_publications](https://github.com/pyssporg/pyssp_publications) | TeX | stable | References for publications related to the pyssp ecosystem, with BibTeX in `references.bib`. |
 
-Maturity: `stable` — production-ready; `beta` — usable, API still evolving; `alpha` — early, breaking changes expected; `experimental` — very early, so many changes...
+Maturity: `stable` — production-ready; `beta` — usable, API still evolving; `alpha` — early, breaking changes expected; `experimental` — very early, so many changes; `archived` — no longer developed, installed, or tested.
 
 
 ## Where to Start
@@ -93,7 +93,7 @@ Maturity: `stable` — production-ready; `beta` — usable, API still evolving; 
 - **Looking for example models** — see the reference fixtures in [`ssp_references`](https://github.com/pyssporg/ssp_references).
 - **Verifying and validating a model** — measure and judge simulation results with [`pyssp_vv`](https://github.com/pyssporg/pyssp_vv), or compose a full build–run–compare–validate chain with [`pyssp_workflow`](https://github.com/pyssporg/pyssp_workflow).
 - **Coming from a SysML v2 architecture** — use [`pyssp_sysml`](https://github.com/pyssporg/pyssp_sysml) to generate SSD, SSV, SSM, and SSP artifacts; [`pycps_sysml`](https://github.com/pyssporg/pycps_sysml) is the shared SysML dialect layer, [`pyssp_sysml_definitions`](https://github.com/pyssporg/pyssp_sysml_definitions) carries the vocabulary, [`pyfmi_sysml`](https://github.com/pyssporg/pyfmi_sysml) targets FMI and interop artifacts, and [`pyfmi_interfaces`](https://github.com/pyssporg/pyfmi_interfaces) emits the FMI interface directly.
-- **Realtime and system-of-systems simulation** — generate a realtime FMU on a versioned wire with [`pyfmi_interop`](https://github.com/pyssporg/pyfmi_interop) and project it onto the RPR vocabulary with [`pyfmi_rpr`](https://github.com/pyssporg/pyfmi_rpr); set up a federation with [`pysos_coordinate`](https://github.com/pyssporg/pysos_coordinate) from a SysML v2 setup via [`pysos_sysml`](https://github.com/pyssporg/pysos_sysml), with [`pysos_interop`](https://github.com/pyssporg/pysos_interop) and [`pysos_rpr`](https://github.com/pyssporg/pysos_rpr) carrying entity state between implementations.
+- **Realtime and system-of-systems simulation** — own the RPR protocol and build the RPR communication FMU with [`pyfmi_rpr`](https://github.com/pyssporg/pyfmi_rpr) on the versioned wire runtime from [`pyfmi_interop`](https://github.com/pyssporg/pyfmi_interop); set up a federation with [`pysos_coordinate`](https://github.com/pyssporg/pysos_coordinate) from a SysML v2 setup via [`pysos_sysml`](https://github.com/pyssporg/pysos_sysml), with [`pysos_interop`](https://github.com/pyssporg/pysos_interop) as the neutral hub consuming the built FMU interface. [`pysos_rpr`](https://github.com/pyssporg/pysos_rpr) is archived.
 - **Packaging models as FMUs** — turn CSV data into an FMU with [`pyfmi_csv`](https://github.com/pyssporg/pyfmi_csv), or wrap Model Exchange FMUs into a single Co-Simulation FMU with [`pyfmi_me_to_cs`](https://github.com/pyssporg/pyfmi_me_to_cs).
 - **Uncertainty quantification** — work with LS-UQ documents via [`pyls_vvuq`](https://github.com/pyssporg/pyls_vvuq) (import package `pylsuq`).
 - **Running parallel campaigns** — [`sequence_extensions`](https://github.com/pyssporg/sequence_extensions) provides the flow engine for deterministic parallel runs, local or at HPC.
